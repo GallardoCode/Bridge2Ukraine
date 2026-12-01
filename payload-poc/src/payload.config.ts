@@ -32,6 +32,15 @@ export default buildConfig({
   collections: [Pages, Stories, Partners, Media, Users],
   globals: [SiteSettings],
   editor: lexicalEditor(),
+  // The site reads content through the Local API and the admin uses REST.
+  // Payload's docs advise disabling GraphQL when it isn't needed.
+  graphQL: { disable: true },
+  // Origins allowed to use the admin session cookie (CSRF protection). Comma-separated,
+  // e.g. "https://poc.example.org". Unset (tests) means Payload accepts any origin.
+  csrf: (process.env.PUBLIC_URL ?? '')
+    .split(',')
+    .map((origin) => origin.trim())
+    .filter(Boolean),
   // Payload refuses to start with an empty secret, so a missing PAYLOAD_SECRET fails loudly.
   secret: process.env.PAYLOAD_SECRET ?? '',
   typescript: { outputFile: path.resolve(dirname, 'payload-types.ts') },

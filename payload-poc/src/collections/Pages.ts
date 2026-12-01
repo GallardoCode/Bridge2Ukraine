@@ -1,6 +1,6 @@
 import type { CollectionConfig } from 'payload'
 import { authenticated, publishedOrAuthenticated } from '../access'
-import { pageBlocks } from '../blocks/config'
+import { pageBlocks } from '../blocks'
 import { link } from '../fields/link'
 
 export const pagePath = (slug: string | null | undefined) => (slug === 'home' ? '/' : `/${slug ?? ''}`)

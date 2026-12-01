@@ -1,7 +1,7 @@
 import { populated, populatedList } from '@/lib/media'
-import type { BlockOf } from './simple'
+import type { PartnerLogosBlock } from '@/payload-types'
 
-export const Partners = ({ block }: { block: BlockOf<'partners'> }) => {
+export const PartnerLogos = ({ block }: { block: PartnerLogosBlock }) => {
   const logos = populatedList(block.partners).flatMap((p) => {
     const logo = populated(p.logo)
     return logo?.url ? [{ id: p.id, src: logo.url, name: p.name }] : []

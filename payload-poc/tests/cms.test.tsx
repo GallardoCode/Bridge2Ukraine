@@ -4,7 +4,7 @@ import path from 'path'
 import { getPayload, type Payload } from 'payload'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
-import { RenderBlocks } from '@/components/blocks/RenderBlocks'
+import { RenderBlocks } from '@/blocks/RenderBlocks'
 import type { Page } from '@/payload-types'
 import { seed } from '@/seed/seed'
 

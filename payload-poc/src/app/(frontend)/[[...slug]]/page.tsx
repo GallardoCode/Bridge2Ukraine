@@ -2,9 +2,10 @@ import type { Metadata } from 'next'
 import { draftMode } from 'next/headers'
 import { notFound } from 'next/navigation'
 import { Button } from '@/components/Button'
-import { RenderBlocks } from '@/components/blocks/RenderBlocks'
+import { RenderBlocks } from '@/blocks/RenderBlocks'
 import { LivePreviewListener } from '@/components/LivePreviewListener'
 import { SiteFooter } from '@/components/SiteFooter'
+import { isIndexingDisabled } from '@/lib/indexing'
 import { toImage } from '@/lib/media'
 import { getPage, getSiteSettings } from '@/lib/queries'
 
@@ -25,6 +26,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     title: !page || slug === 'home' ? brand : `${page.title} | ${brand}`,
     description: page?.metaDescription ?? undefined,
     icons: icon ? [{ url: icon.src }] : undefined,
+    robots: isIndexingDisabled() ? { index: false, follow: false } : undefined,
   }
 }
 

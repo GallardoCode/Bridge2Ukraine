@@ -1,19 +1,17 @@
 import type { ReactNode } from 'react'
-import { Partners } from './Partners'
-import {
-  ActionCentre,
-  ButtonRow,
-  CentredIntro,
-  FeatureCards,
-  Hero,
-  ImageContent,
-  ImageGallery,
-  Mission,
-  Stats,
-  WorkGallery,
-  type LayoutBlock,
-} from './simple'
-import { StoriesMosaic } from './StoriesMosaic'
+import { Hero } from './Hero/Component'
+import { Mission } from './Mission/Component'
+import { FeatureCards } from './FeatureCards/Component'
+import { StoriesMosaic } from './StoriesMosaic/Component'
+import { WorkGallery } from './WorkGallery/Component'
+import { Stats } from './Stats/Component'
+import { PartnerLogos } from './PartnerLogos/Component'
+import { ActionCentre } from './ActionCentre/Component'
+import { ImageContent } from './ImageContent/Component'
+import { ButtonRow } from './ButtonRow/Component'
+import { CentredIntro } from './CentredIntro/Component'
+import { ImageGallery } from './ImageGallery/Component'
+import type { LayoutBlock } from './types'
 
 /** Blocks that sit inside the page's content column rather than spanning the full width. */
 const contained = new Set<LayoutBlock['blockType']>(['imageContent', 'buttonRow', 'centredIntro', 'imageGallery'])
@@ -33,7 +31,7 @@ const renderBlock = (block: LayoutBlock, index: number): ReactNode => {
     case 'stats':
       return <Stats block={block} />
     case 'partners':
-      return <Partners block={block} />
+      return <PartnerLogos block={block} />
     case 'actionCentre':
       return <ActionCentre block={block} />
     case 'imageContent':

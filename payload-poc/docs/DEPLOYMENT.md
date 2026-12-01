@@ -92,7 +92,11 @@ echo "$TOKEN" | docker login ghcr.io -u <github-user> --password-stdin
 
 ### Plesk reverse proxy
 
-Create the domain or subdomain in Plesk and issue a Let's Encrypt certificate.
+The POC runs on its own subdomain, written here as `poc.example.org`. Keep the
+real hostname out of this repository: it belongs only in the server's `.env`
+and in Plesk.
+
+Create the subdomain in Plesk and issue a Let's Encrypt certificate for it.
 Then pick one of these:
 
 **A. Additional nginx directives.** Under *Apache & nginx Settings*, turn off
@@ -161,7 +165,9 @@ ARCHITECTURE.md, "Things the prototype surfaced".
 | `APP_VERSION` | server `.env` | Image tag to run. `deploy.sh` rewrites it. |
 | `IMAGE` | server `.env` (optional) | Defaults to `ghcr.io/apivahnenko/bridge2ukraine-cms`. |
 | `APP_PORT` | server `.env` | Host port on 127.0.0.1 that nginx proxies to. Default 3000. |
-| `PAYLOAD_SECRET` | server `.env` | Signs sessions and tokens. Changing it logs everyone out. |
+| `PAYLOAD_SECRET` | server `.env` | Signs login tokens. Changing it logs everyone out; passwords and content are unaffected. |
+| `PUBLIC_URL` | server `.env` (required) | The address visitors use, e.g. `https://poc.example.org`. It is the CSRF allowlist: the admin login cookie only works from these origins. Comma-separate several. |
+| `NOINDEX` | server `.env` | `true` adds a robots `noindex` tag and a disallow-all `robots.txt`. Keep it on for the POC, which duplicates the live site's content. |
 | `POSTGRES_PASSWORD` | server `.env` | Used by both containers. Set it before the first start; Postgres only reads it when it creates the data directory. |
 | `DATABASE_URL` | built in `compose.yml` | Points at the `postgres` service. |
 | `MEDIA_DIR` | image (`/app/media`) | Upload directory, backed by the `media` volume. |
@@ -261,6 +267,20 @@ docker compose logs -f --tail=100 app     # app logs (rotated at 5 × 10 MB)
 curl -s 127.0.0.1:3000/healthz            # {"status":"ok","version":"…"}
 docker compose exec postgres psql -U payload bridge2ukraine
 ```
+
+### Troubleshooting
+
+- **Admin saves fail as if you were logged out**, often after a domain change.
+  `PUBLIC_URL` doesn't match the address in the browser exactly (scheme, host
+  and port). Fix it in `.env`, then `docker compose up -d app`.
+- **The POC shows up in search results.** Check `NOINDEX=true` in `.env` and
+  that `https://poc.example.org/robots.txt` says `Disallow: /`.
+- **Everyone was logged out.** `PAYLOAD_SECRET` changed, which invalidates all
+  login tokens. Expected after a rotation.
+
+To keep the POC private to invited people, add HTTP basic auth to the whole
+subdomain with Plesk's *Password-Protected Directories*. The admin keeps its
+own login behind it.
 
 To upgrade Postgres to a new major version, use `pg_dump`/`pg_restore`. A
 data directory can't be reused across major versions. Take a backup, change

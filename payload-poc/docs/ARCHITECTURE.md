@@ -12,7 +12,7 @@ update the site. That's what the CMS is for.
 
 ## Why Payload inside Next.js
 
-Payload 3 is a Next.js app. The admin, the REST/GraphQL API and the public site
+Payload 3 is a Next.js app. The admin, the REST API and the public site
 all run in one Node process and one container. Pages read content through
 Payload's Local API, which is a function call into the same process, not an
 HTTP request.
@@ -52,7 +52,11 @@ SiteSettings (global): brand name, logo, footer contacts
 so on) redirect permanently to the new ones.
 
 **Blocks** are the reusable sections. Each one matches a section of the
-original HTML and renders with the original class names:
+original HTML and renders with the original class names. Each block has its own
+folder in `src/blocks/`, holding its schema (`config.ts`) and its React
+(`Component.tsx`), the layout Payload's website template uses. The Stories
+mosaic adds `Component.client.tsx` for the browser-side video and "View All"
+behaviour.
 
 | Block | Original section | Used on |
 | --- | --- | --- |

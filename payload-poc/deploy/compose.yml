@@ -13,6 +13,8 @@ services:
     environment:
       DATABASE_URL: postgresql://payload:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}@postgres:5432/bridge2ukraine
       PAYLOAD_SECRET: ${PAYLOAD_SECRET:?Set PAYLOAD_SECRET in .env}
+      PUBLIC_URL: ${PUBLIC_URL:?Set PUBLIC_URL in .env, e.g. https://poc.example.org}
+      NOINDEX: ${NOINDEX:-false}
     ports:
       - '127.0.0.1:${APP_PORT:-3000}:3000'
     volumes:

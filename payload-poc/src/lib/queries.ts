@@ -14,6 +14,8 @@ export const getPage = cache(async (slug: string) => {
     where: { slug: { equals: slug } },
     depth: 2,
     limit: 1,
+    // A unique slug matches at most one page, so skip the total-count query.
+    pagination: false,
     draft,
     // Draft mode is only switched on by /next/preview after checking the admin session.
     overrideAccess: draft,

@@ -135,321 +135,18 @@ export interface Page {
   id: number;
   layout?:
     | (
-        | {
-            image: number | Media;
-            heading: string;
-            text?: string | null;
-            cta?: {
-              label?: string | null;
-              /**
-               * A page path (/donate), an anchor (#donate) or a full URL.
-               */
-              url?: string | null;
-              appearance?: ('primary' | 'yellow' | 'white' | 'outline') | null;
-              newTab?: boolean | null;
-              id?: string | null;
-            };
-            id?: string | null;
-            blockName?: string | null;
-            blockType: 'hero';
-          }
-        | {
-            /**
-             * Small uppercase label above the heading.
-             */
-            eyebrow?: string | null;
-            heading: string;
-            text?: string | null;
-            quote?: string | null;
-            id?: string | null;
-            blockName?: string | null;
-            blockType: 'mission';
-          }
-        | {
-            /**
-             * Small uppercase label above the heading.
-             */
-            eyebrow?: string | null;
-            heading: string;
-            lead?: string | null;
-            cards?:
-              | {
-                  title: string;
-                  text: string;
-                  id?: string | null;
-                }[]
-              | null;
-            /**
-             * Optional infographic below the cards.
-             */
-            image?: (number | null) | Media;
-            id?: string | null;
-            blockName?: string | null;
-            blockType: 'featureCards';
-          }
-        | {
-            heading: string;
-            /**
-             * Pick stories and drag to set their order in the grid.
-             */
-            stories: (number | Story)[];
-            /**
-             * Stories shown before "View all" is clicked.
-             */
-            initialCount?: number | null;
-            buttonLabel?: string | null;
-            id?: string | null;
-            blockName?: string | null;
-            blockType: 'storiesMosaic';
-          }
-        | {
-            /**
-             * Small uppercase label above the heading.
-             */
-            eyebrow?: string | null;
-            heading: string;
-            body?: {
-              root: {
-                type: string;
-                children: {
-                  type: any;
-                  version: number;
-                  [k: string]: unknown;
-                }[];
-                direction: ('ltr' | 'rtl') | null;
-                format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
-                indent: number;
-                version: number;
-              };
-              [k: string]: unknown;
-            } | null;
-            images?: (number | Media)[] | null;
-            id?: string | null;
-            blockName?: string | null;
-            blockType: 'workGallery';
-          }
-        | {
-            /**
-             * Small uppercase label above the heading.
-             */
-            eyebrow?: string | null;
-            heading: string;
-            lead?: string | null;
-            mapImage?: (number | null) | Media;
-            items?:
-              | {
-                  value: string;
-                  label: string;
-                  description?: string | null;
-                  highlight?: boolean | null;
-                  id?: string | null;
-                }[]
-              | null;
-            id?: string | null;
-            blockName?: string | null;
-            blockType: 'stats';
-          }
-        | {
-            title: string;
-            partners: (number | Partner)[];
-            id?: string | null;
-            blockName?: string | null;
-            blockType: 'partners';
-          }
-        | {
-            /**
-             * Optional id so buttons can link here, e.g. "donate" for #donate.
-             */
-            anchor?: string | null;
-            /**
-             * Small uppercase label above the heading.
-             */
-            eyebrow?: string | null;
-            heading: string;
-            cards?:
-              | {
-                  title: string;
-                  body?: {
-                    root: {
-                      type: string;
-                      children: {
-                        type: any;
-                        version: number;
-                        [k: string]: unknown;
-                      }[];
-                      direction: ('ltr' | 'rtl') | null;
-                      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
-                      indent: number;
-                      version: number;
-                    };
-                    [k: string]: unknown;
-                  } | null;
-                  /**
-                   * Optional boxed highlights.
-                   */
-                  perks?: {
-                    root: {
-                      type: string;
-                      children: {
-                        type: any;
-                        version: number;
-                        [k: string]: unknown;
-                      }[];
-                      direction: ('ltr' | 'rtl') | null;
-                      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
-                      indent: number;
-                      version: number;
-                    };
-                    [k: string]: unknown;
-                  } | null;
-                  link?: {
-                    label?: string | null;
-                    /**
-                     * A page path (/donate), an anchor (#donate) or a full URL.
-                     */
-                    url?: string | null;
-                    appearance?: ('primary' | 'yellow' | 'white' | 'outline') | null;
-                    newTab?: boolean | null;
-                    id?: string | null;
-                  };
-                  id?: string | null;
-                }[]
-              | null;
-            banner?: {
-              title?: string | null;
-              text?: string | null;
-              buttons?:
-                | {
-                    label?: string | null;
-                    /**
-                     * A page path (/donate), an anchor (#donate) or a full URL.
-                     */
-                    url?: string | null;
-                    appearance?: ('primary' | 'yellow' | 'white' | 'outline') | null;
-                    newTab?: boolean | null;
-                    id?: string | null;
-                  }[]
-                | null;
-            };
-            id?: string | null;
-            blockName?: string | null;
-            blockType: 'actionCentre';
-          }
-        | {
-            image: number | Media;
-            /**
-             * Small uppercase label above the heading.
-             */
-            eyebrow?: string | null;
-            heading: string;
-            intro?: {
-              root: {
-                type: string;
-                children: {
-                  type: any;
-                  version: number;
-                  [k: string]: unknown;
-                }[];
-                direction: ('ltr' | 'rtl') | null;
-                format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
-                indent: number;
-                version: number;
-              };
-              [k: string]: unknown;
-            } | null;
-            /**
-             * Line above the details, e.g. "Get in touch with us:"
-             */
-            detailsIntro?: string | null;
-            details?:
-              | {
-                  label: string;
-                  value: string;
-                  id?: string | null;
-                }[]
-              | null;
-            detailsStyle?: ('card' | 'plain') | null;
-            /**
-             * Tinted panel behind the text.
-             */
-            boxed?: boolean | null;
-            /**
-             * Centre the text vertically against the image.
-             */
-            centred?: boolean | null;
-            body?: {
-              root: {
-                type: string;
-                children: {
-                  type: any;
-                  version: number;
-                  [k: string]: unknown;
-                }[];
-                direction: ('ltr' | 'rtl') | null;
-                format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
-                indent: number;
-                version: number;
-              };
-              [k: string]: unknown;
-            } | null;
-            id?: string | null;
-            blockName?: string | null;
-            blockType: 'imageContent';
-          }
-        | {
-            intro?: string | null;
-            buttons?:
-              | {
-                  label?: string | null;
-                  /**
-                   * A page path (/donate), an anchor (#donate) or a full URL.
-                   */
-                  url?: string | null;
-                  appearance?: ('primary' | 'yellow' | 'white' | 'outline') | null;
-                  newTab?: boolean | null;
-                  id?: string | null;
-                }[]
-              | null;
-            /**
-             * Thin line above the row.
-             */
-            divider?: boolean | null;
-            id?: string | null;
-            blockName?: string | null;
-            blockType: 'buttonRow';
-          }
-        | {
-            heading: string;
-            text?: string | null;
-            details?:
-              | {
-                  label: string;
-                  value: string;
-                  id?: string | null;
-                }[]
-              | null;
-            buttons?:
-              | {
-                  label?: string | null;
-                  /**
-                   * A page path (/donate), an anchor (#donate) or a full URL.
-                   */
-                  url?: string | null;
-                  appearance?: ('primary' | 'yellow' | 'white' | 'outline') | null;
-                  newTab?: boolean | null;
-                  id?: string | null;
-                }[]
-              | null;
-            id?: string | null;
-            blockName?: string | null;
-            blockType: 'centredIntro';
-          }
-        | {
-            images: (number | Media)[];
-            id?: string | null;
-            blockName?: string | null;
-            blockType: 'imageGallery';
-          }
+        | HeroBlock
+        | MissionBlock
+        | FeatureCardsBlock
+        | StoriesMosaicBlock
+        | WorkGalleryBlock
+        | StatsBlock
+        | PartnerLogosBlock
+        | ActionCentreBlock
+        | ImageContentBlock
+        | ButtonRowBlock
+        | CentredIntroBlock
+        | ImageGalleryBlock
       )[]
     | null;
   metaDescription?: string | null;
@@ -478,6 +175,28 @@ export interface Page {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "HeroBlock".
+ */
+export interface HeroBlock {
+  image: number | Media;
+  heading: string;
+  text?: string | null;
+  cta?: {
+    label?: string | null;
+    /**
+     * A page path (/donate), an anchor (#donate) or a full URL.
+     */
+    url?: string | null;
+    appearance?: ('primary' | 'yellow' | 'white' | 'outline') | null;
+    newTab?: boolean | null;
+    id?: string | null;
+  };
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'hero';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "media".
  */
 export interface Media {
@@ -497,6 +216,67 @@ export interface Media {
   height?: number | null;
   focalX?: number | null;
   focalY?: number | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "MissionBlock".
+ */
+export interface MissionBlock {
+  /**
+   * Small uppercase label above the heading.
+   */
+  eyebrow?: string | null;
+  heading: string;
+  text?: string | null;
+  quote?: string | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'mission';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "FeatureCardsBlock".
+ */
+export interface FeatureCardsBlock {
+  /**
+   * Small uppercase label above the heading.
+   */
+  eyebrow?: string | null;
+  heading: string;
+  lead?: string | null;
+  cards?:
+    | {
+        title: string;
+        text: string;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Optional infographic below the cards.
+   */
+  image?: (number | null) | Media;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'featureCards';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "StoriesMosaicBlock".
+ */
+export interface StoriesMosaicBlock {
+  heading: string;
+  /**
+   * Pick stories and drag to set their order in the grid.
+   */
+  stories: (number | Story)[];
+  /**
+   * Stories shown before "View all" is clicked.
+   */
+  initialCount?: number | null;
+  buttonLabel?: string | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'storiesMosaic';
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -530,6 +310,72 @@ export interface Story {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "WorkGalleryBlock".
+ */
+export interface WorkGalleryBlock {
+  /**
+   * Small uppercase label above the heading.
+   */
+  eyebrow?: string | null;
+  heading: string;
+  body?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  images?: (number | Media)[] | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'workGallery';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "StatsBlock".
+ */
+export interface StatsBlock {
+  /**
+   * Small uppercase label above the heading.
+   */
+  eyebrow?: string | null;
+  heading: string;
+  lead?: string | null;
+  mapImage?: (number | null) | Media;
+  items?:
+    | {
+        value: string;
+        label: string;
+        description?: string | null;
+        highlight?: boolean | null;
+        id?: string | null;
+      }[]
+    | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'stats';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "PartnerLogosBlock".
+ */
+export interface PartnerLogosBlock {
+  title: string;
+  partners: (number | Partner)[];
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'partners';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "partners".
  */
 export interface Partner {
@@ -539,6 +385,220 @@ export interface Partner {
   website?: string | null;
   updatedAt: string;
   createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ActionCentreBlock".
+ */
+export interface ActionCentreBlock {
+  /**
+   * Optional id so buttons can link here, e.g. "donate" for #donate.
+   */
+  anchor?: string | null;
+  /**
+   * Small uppercase label above the heading.
+   */
+  eyebrow?: string | null;
+  heading: string;
+  cards?:
+    | {
+        title: string;
+        body?: {
+          root: {
+            type: string;
+            children: {
+              type: any;
+              version: number;
+              [k: string]: unknown;
+            }[];
+            direction: ('ltr' | 'rtl') | null;
+            format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+            indent: number;
+            version: number;
+          };
+          [k: string]: unknown;
+        } | null;
+        /**
+         * Optional boxed highlights.
+         */
+        perks?: {
+          root: {
+            type: string;
+            children: {
+              type: any;
+              version: number;
+              [k: string]: unknown;
+            }[];
+            direction: ('ltr' | 'rtl') | null;
+            format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+            indent: number;
+            version: number;
+          };
+          [k: string]: unknown;
+        } | null;
+        link?: {
+          label?: string | null;
+          /**
+           * A page path (/donate), an anchor (#donate) or a full URL.
+           */
+          url?: string | null;
+          appearance?: ('primary' | 'yellow' | 'white' | 'outline') | null;
+          newTab?: boolean | null;
+          id?: string | null;
+        };
+        id?: string | null;
+      }[]
+    | null;
+  banner?: {
+    title?: string | null;
+    text?: string | null;
+    buttons?:
+      | {
+          label?: string | null;
+          /**
+           * A page path (/donate), an anchor (#donate) or a full URL.
+           */
+          url?: string | null;
+          appearance?: ('primary' | 'yellow' | 'white' | 'outline') | null;
+          newTab?: boolean | null;
+          id?: string | null;
+        }[]
+      | null;
+  };
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'actionCentre';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ImageContentBlock".
+ */
+export interface ImageContentBlock {
+  image: number | Media;
+  /**
+   * Small uppercase label above the heading.
+   */
+  eyebrow?: string | null;
+  heading: string;
+  intro?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  /**
+   * Line above the details, e.g. "Get in touch with us:"
+   */
+  detailsIntro?: string | null;
+  details?:
+    | {
+        label: string;
+        value: string;
+        id?: string | null;
+      }[]
+    | null;
+  detailsStyle?: ('card' | 'plain') | null;
+  /**
+   * Tinted panel behind the text.
+   */
+  boxed?: boolean | null;
+  /**
+   * Centre the text vertically against the image.
+   */
+  centred?: boolean | null;
+  body?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'imageContent';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ButtonRowBlock".
+ */
+export interface ButtonRowBlock {
+  intro?: string | null;
+  buttons?:
+    | {
+        label?: string | null;
+        /**
+         * A page path (/donate), an anchor (#donate) or a full URL.
+         */
+        url?: string | null;
+        appearance?: ('primary' | 'yellow' | 'white' | 'outline') | null;
+        newTab?: boolean | null;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Thin line above the row.
+   */
+  divider?: boolean | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'buttonRow';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "CentredIntroBlock".
+ */
+export interface CentredIntroBlock {
+  heading: string;
+  text?: string | null;
+  details?:
+    | {
+        label: string;
+        value: string;
+        id?: string | null;
+      }[]
+    | null;
+  buttons?:
+    | {
+        label?: string | null;
+        /**
+         * A page path (/donate), an anchor (#donate) or a full URL.
+         */
+        url?: string | null;
+        appearance?: ('primary' | 'yellow' | 'white' | 'outline') | null;
+        newTab?: boolean | null;
+        id?: string | null;
+      }[]
+    | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'centredIntro';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ImageGalleryBlock".
+ */
+export interface ImageGalleryBlock {
+  images: (number | Media)[];
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'imageGallery';
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -661,209 +721,18 @@ export interface PagesSelect<T extends boolean = true> {
   layout?:
     | T
     | {
-        hero?:
-          | T
-          | {
-              image?: T;
-              heading?: T;
-              text?: T;
-              cta?:
-                | T
-                | {
-                    label?: T;
-                    url?: T;
-                    appearance?: T;
-                    newTab?: T;
-                    id?: T;
-                  };
-              id?: T;
-              blockName?: T;
-            };
-        mission?:
-          | T
-          | {
-              eyebrow?: T;
-              heading?: T;
-              text?: T;
-              quote?: T;
-              id?: T;
-              blockName?: T;
-            };
-        featureCards?:
-          | T
-          | {
-              eyebrow?: T;
-              heading?: T;
-              lead?: T;
-              cards?:
-                | T
-                | {
-                    title?: T;
-                    text?: T;
-                    id?: T;
-                  };
-              image?: T;
-              id?: T;
-              blockName?: T;
-            };
-        storiesMosaic?:
-          | T
-          | {
-              heading?: T;
-              stories?: T;
-              initialCount?: T;
-              buttonLabel?: T;
-              id?: T;
-              blockName?: T;
-            };
-        workGallery?:
-          | T
-          | {
-              eyebrow?: T;
-              heading?: T;
-              body?: T;
-              images?: T;
-              id?: T;
-              blockName?: T;
-            };
-        stats?:
-          | T
-          | {
-              eyebrow?: T;
-              heading?: T;
-              lead?: T;
-              mapImage?: T;
-              items?:
-                | T
-                | {
-                    value?: T;
-                    label?: T;
-                    description?: T;
-                    highlight?: T;
-                    id?: T;
-                  };
-              id?: T;
-              blockName?: T;
-            };
-        partners?:
-          | T
-          | {
-              title?: T;
-              partners?: T;
-              id?: T;
-              blockName?: T;
-            };
-        actionCentre?:
-          | T
-          | {
-              anchor?: T;
-              eyebrow?: T;
-              heading?: T;
-              cards?:
-                | T
-                | {
-                    title?: T;
-                    body?: T;
-                    perks?: T;
-                    link?:
-                      | T
-                      | {
-                          label?: T;
-                          url?: T;
-                          appearance?: T;
-                          newTab?: T;
-                          id?: T;
-                        };
-                    id?: T;
-                  };
-              banner?:
-                | T
-                | {
-                    title?: T;
-                    text?: T;
-                    buttons?:
-                      | T
-                      | {
-                          label?: T;
-                          url?: T;
-                          appearance?: T;
-                          newTab?: T;
-                          id?: T;
-                        };
-                  };
-              id?: T;
-              blockName?: T;
-            };
-        imageContent?:
-          | T
-          | {
-              image?: T;
-              eyebrow?: T;
-              heading?: T;
-              intro?: T;
-              detailsIntro?: T;
-              details?:
-                | T
-                | {
-                    label?: T;
-                    value?: T;
-                    id?: T;
-                  };
-              detailsStyle?: T;
-              boxed?: T;
-              centred?: T;
-              body?: T;
-              id?: T;
-              blockName?: T;
-            };
-        buttonRow?:
-          | T
-          | {
-              intro?: T;
-              buttons?:
-                | T
-                | {
-                    label?: T;
-                    url?: T;
-                    appearance?: T;
-                    newTab?: T;
-                    id?: T;
-                  };
-              divider?: T;
-              id?: T;
-              blockName?: T;
-            };
-        centredIntro?:
-          | T
-          | {
-              heading?: T;
-              text?: T;
-              details?:
-                | T
-                | {
-                    label?: T;
-                    value?: T;
-                    id?: T;
-                  };
-              buttons?:
-                | T
-                | {
-                    label?: T;
-                    url?: T;
-                    appearance?: T;
-                    newTab?: T;
-                    id?: T;
-                  };
-              id?: T;
-              blockName?: T;
-            };
-        imageGallery?:
-          | T
-          | {
-              images?: T;
-              id?: T;
-              blockName?: T;
-            };
+        hero?: T | HeroBlockSelect<T>;
+        mission?: T | MissionBlockSelect<T>;
+        featureCards?: T | FeatureCardsBlockSelect<T>;
+        storiesMosaic?: T | StoriesMosaicBlockSelect<T>;
+        workGallery?: T | WorkGalleryBlockSelect<T>;
+        stats?: T | StatsBlockSelect<T>;
+        partners?: T | PartnerLogosBlockSelect<T>;
+        actionCentre?: T | ActionCentreBlockSelect<T>;
+        imageContent?: T | ImageContentBlockSelect<T>;
+        buttonRow?: T | ButtonRowBlockSelect<T>;
+        centredIntro?: T | CentredIntroBlockSelect<T>;
+        imageGallery?: T | ImageGalleryBlockSelect<T>;
       };
   metaDescription?: T;
   navButton?:
@@ -881,6 +750,233 @@ export interface PagesSelect<T extends boolean = true> {
   updatedAt?: T;
   createdAt?: T;
   _status?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "HeroBlock_select".
+ */
+export interface HeroBlockSelect<T extends boolean = true> {
+  image?: T;
+  heading?: T;
+  text?: T;
+  cta?:
+    | T
+    | {
+        label?: T;
+        url?: T;
+        appearance?: T;
+        newTab?: T;
+        id?: T;
+      };
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "MissionBlock_select".
+ */
+export interface MissionBlockSelect<T extends boolean = true> {
+  eyebrow?: T;
+  heading?: T;
+  text?: T;
+  quote?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "FeatureCardsBlock_select".
+ */
+export interface FeatureCardsBlockSelect<T extends boolean = true> {
+  eyebrow?: T;
+  heading?: T;
+  lead?: T;
+  cards?:
+    | T
+    | {
+        title?: T;
+        text?: T;
+        id?: T;
+      };
+  image?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "StoriesMosaicBlock_select".
+ */
+export interface StoriesMosaicBlockSelect<T extends boolean = true> {
+  heading?: T;
+  stories?: T;
+  initialCount?: T;
+  buttonLabel?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "WorkGalleryBlock_select".
+ */
+export interface WorkGalleryBlockSelect<T extends boolean = true> {
+  eyebrow?: T;
+  heading?: T;
+  body?: T;
+  images?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "StatsBlock_select".
+ */
+export interface StatsBlockSelect<T extends boolean = true> {
+  eyebrow?: T;
+  heading?: T;
+  lead?: T;
+  mapImage?: T;
+  items?:
+    | T
+    | {
+        value?: T;
+        label?: T;
+        description?: T;
+        highlight?: T;
+        id?: T;
+      };
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "PartnerLogosBlock_select".
+ */
+export interface PartnerLogosBlockSelect<T extends boolean = true> {
+  title?: T;
+  partners?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ActionCentreBlock_select".
+ */
+export interface ActionCentreBlockSelect<T extends boolean = true> {
+  anchor?: T;
+  eyebrow?: T;
+  heading?: T;
+  cards?:
+    | T
+    | {
+        title?: T;
+        body?: T;
+        perks?: T;
+        link?:
+          | T
+          | {
+              label?: T;
+              url?: T;
+              appearance?: T;
+              newTab?: T;
+              id?: T;
+            };
+        id?: T;
+      };
+  banner?:
+    | T
+    | {
+        title?: T;
+        text?: T;
+        buttons?:
+          | T
+          | {
+              label?: T;
+              url?: T;
+              appearance?: T;
+              newTab?: T;
+              id?: T;
+            };
+      };
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ImageContentBlock_select".
+ */
+export interface ImageContentBlockSelect<T extends boolean = true> {
+  image?: T;
+  eyebrow?: T;
+  heading?: T;
+  intro?: T;
+  detailsIntro?: T;
+  details?:
+    | T
+    | {
+        label?: T;
+        value?: T;
+        id?: T;
+      };
+  detailsStyle?: T;
+  boxed?: T;
+  centred?: T;
+  body?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ButtonRowBlock_select".
+ */
+export interface ButtonRowBlockSelect<T extends boolean = true> {
+  intro?: T;
+  buttons?:
+    | T
+    | {
+        label?: T;
+        url?: T;
+        appearance?: T;
+        newTab?: T;
+        id?: T;
+      };
+  divider?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "CentredIntroBlock_select".
+ */
+export interface CentredIntroBlockSelect<T extends boolean = true> {
+  heading?: T;
+  text?: T;
+  details?:
+    | T
+    | {
+        label?: T;
+        value?: T;
+        id?: T;
+      };
+  buttons?:
+    | T
+    | {
+        label?: T;
+        url?: T;
+        appearance?: T;
+        newTab?: T;
+        id?: T;
+      };
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ImageGalleryBlock_select".
+ */
+export interface ImageGalleryBlockSelect<T extends boolean = true> {
+  images?: T;
+  id?: T;
+  blockName?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema

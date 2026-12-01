@@ -1,7 +1,7 @@
 import type { Story } from '@/payload-types'
 import { populatedList, toImage, type Image } from '@/lib/media'
-import type { BlockOf } from './simple'
-import { MosaicGrid, type Tile } from './StoriesMosaicClient'
+import type { StoriesMosaicBlock } from '@/payload-types'
+import { MosaicGrid, type Tile } from './Component.client'
 
 const toTile = (story: Story): Tile | null => {
   const base = { id: story.id, size: story.size }
@@ -30,7 +30,7 @@ const toTile = (story: Story): Tile | null => {
   }
 }
 
-export const StoriesMosaic = ({ block }: { block: BlockOf<'storiesMosaic'> }) => {
+export const StoriesMosaic = ({ block }: { block: StoriesMosaicBlock }) => {
   const tiles = populatedList(block.stories).flatMap((s) => {
     const tile = toTile(s)
     return tile ? [tile] : []
