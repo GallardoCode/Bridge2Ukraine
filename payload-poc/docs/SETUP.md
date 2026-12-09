@@ -157,7 +157,23 @@ Do this and step 10 straight after deploying, before you share the address.
 Pick one:
 
 - **Start fresh.** Skip to step 10 and build pages in the admin afterwards.
-- **Import the current site.** On your machine, in `payload-poc/`, run `pnpm content:export`. It builds a separate database from the committed migrations, seeds it with the static site's content, and writes a bundle in the same format as a backup.
+- **Import the current site.** `pnpm content:export` builds a separate database from the committed migrations, seeds it with the static site's content, and writes a bundle in the same format as a backup. The bundle's tables come from your checkout's migrations, so it must come from the same commit as the release you deployed. The script records that version in the bundle's `VERSION` file, and warns if your checkout isn't at a release tag.
+
+  If you haven't committed anything since you tagged in step 3, your branch is still at the tag. In `payload-poc/`, run:
+
+  ```bash
+  pnpm content:export
+  ```
+
+  If the branch has moved on, export from the tag instead, then go back to the branch:
+
+  ```bash
+  git switch --detach cms-v0.1.0
+  pnpm install --frozen-lockfile
+  pnpm content:export
+  git switch prototype/payload-cms
+  pnpm install
+  ```
 
   Copy the bundle to your home folder on the server, then move it into the deploy folder as root:
 
