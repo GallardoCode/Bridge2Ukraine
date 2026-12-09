@@ -17,9 +17,12 @@ In the admin you can:
 - manage stories and partner logos in their own lists and pick them into pages
 - save drafts, preview them live next to the editor, then publish
 
-More detail: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) (how it fits together,
-trade-offs) and [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) (Docker, Plesk, CI,
-migrations, backups, rollback).
+More detail:
+
+- [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) explains how it fits together and the trade-offs.
+- [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) has the first-time setup checklist for the Plesk
+  server and the release playbook for patches, minor and major releases.
+- [docs/BEST-PRACTICES.md](docs/BEST-PRACTICES.md) reviews the prototype against Payload's guidance.
 
 ## Local development
 
