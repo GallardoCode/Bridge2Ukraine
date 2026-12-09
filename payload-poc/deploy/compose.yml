@@ -1,6 +1,6 @@
 # Production stack for the Plesk server: the app image from GHCR plus Postgres.
 # Plesk's nginx is the only reverse proxy; the app listens on 127.0.0.1 only.
-# Usage: see docs/DEPLOYMENT.md. Values come from ./.env next to this file.
+# Usage: see docs/SETUP.md and docs/OPERATIONS.md. Values come from ./.env next to this file.
 name: bridge2ukraine
 
 services:

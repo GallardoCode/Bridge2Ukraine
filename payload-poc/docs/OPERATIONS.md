@@ -1,12 +1,6 @@
-# Deployment and releases
+# Releases and operations
 
-This guide has three parts:
-
-1. [How it fits together](#how-it-fits-together): what runs where, and how a change reaches the server.
-2. [First-time setup](#first-time-setup): one checklist, in order, to get the POC running on the Plesk server.
-3. [Releasing changes](#releasing-changes): what to do for a content edit, a patch, a minor release and a major release.
-
-The [reference](#reference) at the end covers configuration, migrations, the scripts, backups and troubleshooting.
+How the POC is deployed, how to release a change, and how to look after the server. Getting the server ready the first time is in [SETUP.md](SETUP.md).
 
 ## How it fits together
 
@@ -38,182 +32,7 @@ git push tag     ──▶  CI checks, then publishes image X.Y.Z
 
 - A branch push or pull request is only a check.
 - A tag like `cms-v1.2.3` is a release. It's the only thing that publishes an image.
-- Deploying is manual. You log in to the server and run `./deploy.sh` with the version you want.
-
-### Why deploys are manual
-
-We decided to keep deploys manual for the POC. Automating them would mean storing an SSH key to the Plesk server in GitHub, on a public repository. A self-hosted runner avoids the key, but GitHub advises against runners on public repositories, because anyone can open a pull request that runs code on them. Each deploy also takes a backup and runs migrations, and a person should pick the moment for that.
-
-If that changes, the safe option is a GitHub-hosted deploy job that waits for approval in a `production` environment and connects with an SSH key restricted to `deploy.sh`.
-
-### What has been tested
-
-- CI ran green on GitHub for branch pushes: checks, tests, image build and smoke test.
-- A full rehearsal ran on a local machine, with a local registry in place of GHCR. It covered a first deploy on an empty database, restoring content, a release with a migration, and a rollback.
-- **Not tested yet:** publishing to GHCR from a real tag, and the Plesk steps (nginx directives, Docker extension) on a real Plesk server. Check those against your Plesk version the first time.
-
-## First-time setup
-
-Do these in order. Commands on the server assume you're root, or a user in the `docker` group.
-
-The examples use `poc.example.org` as the subdomain and `gallardocode` as the GitHub owner. Keep the real subdomain out of this repository. It belongs only in the server's `.env` and in Plesk.
-
-### 1. Create the subdomain in Plesk
-
-1. Add the subdomain, for example `poc.example.org`, and point its DNS record at the server.
-2. Issue a Let's Encrypt certificate for it.
-3. Turn on the permanent HTTP to HTTPS redirect.
-
-The redirect isn't optional. The admin's login cookie is marked `Secure` in production, so logging in over plain HTTP fails.
-
-### 2. Install Docker
-
-Install the Plesk Docker extension, or Docker Engine from Docker's own packages. Then check that Compose is there:
-
-```bash
-docker compose version
-```
-
-### 3. Publish the first release
-
-On your machine, tag the commit you want to deploy and push the tag to the fork:
-
-```bash
-git tag cms-v0.1.0
-git push fork cms-v0.1.0
-```
-
-Wait for the `payload-poc` workflow to go green on GitHub. It publishes `ghcr.io/gallardocode/bridge2ukraine-cms:0.1.0` and creates a GitHub release.
-
-Then check the package on GitHub (your profile, then *Packages*). If it's private, either make it public or log the server in to GHCR in step 6.
-
-### 4. Create the folder and download the deploy files
-
-Take the deploy files from the same tag you're deploying, so the scripts and the image match:
-
-```bash
-sudo mkdir -p /opt/bridge2ukraine && cd /opt/bridge2ukraine
-TAG=cms-v0.1.0
-BASE=https://raw.githubusercontent.com/gallardocode/Bridge2Ukraine/$TAG/payload-poc/deploy
-for f in compose.yml deploy.sh backup.sh restore.sh .env.example; do curl -fsSLO "$BASE/$f"; done
-chmod +x deploy.sh backup.sh restore.sh
-```
-
-`/opt/bridge2ukraine` is only a suggestion. The scripts work from whatever folder they're in.
-
-### 5. Write the `.env` file
-
-```bash
-cp .env.example .env
-chmod 600 .env
-openssl rand -hex 32    # run twice: one value for PAYLOAD_SECRET, one for POSTGRES_PASSWORD
-```
-
-Edit `.env` until it looks like this:
-
-```bash
-APP_VERSION=0.1.0
-IMAGE=ghcr.io/gallardocode/bridge2ukraine-cms
-APP_PORT=3000
-PUBLIC_URL=https://poc.example.org
-NOINDEX=true
-PAYLOAD_SECRET=<64 hex characters>
-POSTGRES_PASSWORD=<64 hex characters>
-```
-
-- `IMAGE` must name your fork. Without it, the compose file pulls the upstream owner's image.
-- `PUBLIC_URL` must match the browser address exactly, scheme and host, with no trailing slash. The stack refuses to start without it.
-- `NOINDEX=true` keeps the POC out of search engines. It duplicates the live site's content, so leave it on.
-- Set `POSTGRES_PASSWORD` now and don't change it later. Postgres only reads it when it creates its data folder.
-
-[Configuration and secrets](#configuration-and-secrets) explains every setting.
-
-### 6. Log in to GHCR (only if the package is private)
-
-Create a GitHub token with only the `read:packages` scope, then:
-
-```bash
-echo "$TOKEN" | docker login ghcr.io -u gallardocode --password-stdin
-```
-
-### 7. Point Plesk's nginx at the app
-
-Pick one of these for the subdomain.
-
-**A. Additional nginx directives.** Under *Apache & nginx Settings*, turn off *Proxy mode* so nginx serves the subdomain itself, and add:
-
-```nginx
-client_max_body_size 200m;   # video uploads through the admin
-
-location ~ / {
-    proxy_pass http://127.0.0.1:3000;
-    proxy_http_version 1.1;
-    proxy_set_header Host $host;
-    proxy_set_header X-Real-IP $remote_addr;
-    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
-    proxy_set_header X-Forwarded-Proto $scheme;
-    proxy_read_timeout 120s;
-}
-```
-
-Plesk already defines `location /`. The regex form `location ~ /` avoids a duplicate-location error.
-
-**B. Docker Proxy Rules.** If the Plesk Docker extension lists the containers, *Websites & Domains → Docker Proxy Rules* can map `/` to the `app` container's port 3000. You still need the `client_max_body_size` line from option A.
-
-If you change `APP_PORT`, use the same port here.
-
-### 8. Deploy
-
-```bash
-cd /opt/bridge2ukraine
-./deploy.sh 0.1.0
-```
-
-This starts Postgres and the app. The app creates the database tables from the migrations as it starts. The script finishes when `/healthz` reports `{"status":"ok","version":"0.1.0"}`.
-
-Anyone who opens `/admin` now can create the first admin account, so go straight on to steps 9 and 10.
-
-The site is empty at this point. Visiting it shows a "No home page yet" message.
-
-### 9. Add content
-
-Do this and step 10 straight after deploying, before you share the address.
-
-Pick one:
-
-- **Start fresh.** Skip to step 10 and build pages in the admin afterwards.
-- **Import the current site.** On your machine, in `payload-poc/`, run `pnpm content:export`. It builds a separate database from the committed migrations, seeds it with the static site's content, and writes a bundle in the same format as a backup. Copy it to the server and restore it:
-
-  ```bash
-  # on your machine
-  scp -r content-export/<timestamp> <you>@<server>:/opt/bridge2ukraine/backups/
-  # on the server
-  cd /opt/bridge2ukraine
-  ./restore.sh backups/<timestamp>
-  docker compose up -d app
-  ```
-
-  A restore replaces the whole database. That's why it comes before you create any users.
-
-Never copy your local dev database to production. Dev builds its tables with schema push, and a pushed database makes Payload stop at an interactive prompt on start-up. In a container, that prompt quietly exits.
-
-### 10. Create the first admin user
-
-Open `https://poc.example.org/admin`. While the database has no users, Payload shows a *Create first user* form to anyone who opens `/admin`, so create your account now. The content bundle from step 9 contains no users.
-
-If you can't do steps 9 and 10 straight away, turn on the password protection in step 12 first.
-
-### 11. Check it works
-
-- `https://poc.example.org/` shows the site with photos.
-- You can log in at `/admin`, edit a page, publish it, and see the change.
-- Uploading an image in *Media* works. If a large upload fails with "413", the `client_max_body_size` line from step 7 is missing.
-- `https://poc.example.org/robots.txt` says `Disallow: /`.
-
-### 12. Optional hardening
-
-- **Schedule backups.** See [Backups](#backups) for a nightly cron line.
-- **Password-protect the subdomain.** Plesk's *Password-Protected Directories* adds a browser password prompt in front of the whole site, so only people you give it to can see the POC. The admin keeps its own login behind it.
+- Deploying is manual. You log in to the server and run `./deploy.sh` with the version you want. [ARCHITECTURE.md](ARCHITECTURE.md#why-deploys-are-manual) explains why.
 
 ## Releasing changes
 
@@ -243,7 +62,7 @@ Before you tag, check:
 
 - [ ] The pull request is merged, and CI is green on the commit you're tagging.
 - [ ] `pnpm migrate:check` passes. If the change has a migration, you've read its SQL and know which level it is.
-- [ ] Whether any file in `payload-poc/deploy/` changed. If one did, download the new copy on the server before deploying (step 4 of the setup, with the new tag).
+- [ ] Whether any file in `payload-poc/deploy/` changed. If one did, download the new copy on the server before deploying ([setup step 4](SETUP.md#4-create-the-folder-and-download-the-deploy-files), with the new tag).
 - [ ] Whether `.env` needs a new setting. If it does, add it on the server first.
 
 After every deploy, check:
@@ -344,22 +163,7 @@ There's no `latest` tag on purpose. The server always runs an exact version, so 
 
 ### Configuration and secrets
 
-| Setting | Where it's set | What it does |
-| --- | --- | --- |
-| `APP_VERSION` | server `.env` | The image version to run. `deploy.sh` rewrites it. |
-| `IMAGE` | server `.env` | The image name. Defaults to `ghcr.io/apivahnenko/bridge2ukraine-cms`, so a fork must set it. |
-| `APP_PORT` | server `.env` | The port on 127.0.0.1 that nginx proxies to. Defaults to 3000. |
-| `PUBLIC_URL` | server `.env`, required | The address visitors use, such as `https://poc.example.org`. The admin login cookie only works from these addresses, which protects against cross-site request forgery. Separate several with commas. |
-| `NOINDEX` | server `.env` | `true` adds a `noindex` robots tag to every page and makes `robots.txt` disallow everything. |
-| `PAYLOAD_SECRET` | server `.env`, required | Signs login tokens. Changing it logs everyone out. Passwords and content are unaffected. |
-| `POSTGRES_PASSWORD` | server `.env`, required | The database password, used by both containers. Postgres only reads it when it first creates its data folder. |
-| `DATABASE_URL` | built in `compose.yml` | Points the app at the `postgres` container. |
-| `MEDIA_DIR` | set in the image | The upload folder, `/app/media`, stored on the `media` volume. |
-| `NODE_ENV=production` | set in the image | Turns off schema push and marks the login cookie `Secure`. |
-
-Secrets live only in the server's `.env`, with mode 600. They aren't in the image, the repository or CI. CI needs no deployment secrets. It publishes with GitHub's built-in token, and the server pulls the image itself.
-
-Local development uses `payload-poc/.env`, copied from `.env.example`, with throwaway values. Dev and production run the same code. They differ in `NODE_ENV`, where Postgres runs, and whether the tables come from schema push or from migrations.
+Every `.env` setting, and where secrets live, is in [SETUP.md](SETUP.md#configuration-and-secrets).
 
 ### Database migrations
 
@@ -406,10 +210,10 @@ A nightly backup that keeps 14 days:
 
 ```cron
 # /etc/cron.d/bridge2ukraine
-15 3 * * * root cd /opt/bridge2ukraine && ./backup.sh nightly >/dev/null && find backups -maxdepth 1 -name '*-nightly' -mtime +14 -exec rm -rf {} +
+15 3 * * * root cd /var/www/vhosts/example.org/bridge2ukraine && ./backup.sh nightly >/dev/null && find backups -maxdepth 1 -name '*-nightly' -mtime +14 -exec rm -rf {} +
 ```
 
-These backups sit on the same disk as the data, so they don't survive a lost server. Copy `backups/` somewhere else as well, for example with the Plesk Backup Manager's remote storage or `rclone`. Every so often, test a restore on a scratch machine.
+These backups sit on the same disk as the data, so they don't survive a lost server. Copy `backups/` somewhere else as well. Because the deploy folder sits in the subscription's directory, a Plesk Backup Manager backup of the subscription to remote storage should include it. Check that it does after the first one runs. `rclone` works too. Every so often, test a restore on a scratch machine.
 
 ### Operations
 
@@ -424,12 +228,12 @@ To rotate `PAYLOAD_SECRET`, put a new `openssl rand -hex 32` value in `.env` and
 
 ### Troubleshooting
 
-- **`docker compose pull` fails with "denied" or "not found".** The package is private and the server isn't logged in (setup step 6), or `IMAGE` in `.env` doesn't name your fork.
+- **`docker compose pull` fails with "denied" or "not found".** The package is private and the server isn't logged in ([setup step 6](SETUP.md#6-log-in-to-ghcr-only-if-the-package-is-private)), or `IMAGE` in `.env` doesn't name the account whose repository published the release.
 - **`deploy.sh` says the app reports a different version.** The image tag and the version baked into the image don't match. Check that you're deploying an image CI published from a `cms-v` tag.
 - **The container never turns healthy.** Run `docker compose logs --tail=200 app`. A failed migration shows up here. Roll back to the previous version.
 - **Admin saves fail as if you were logged out**, often after a domain change. `PUBLIC_URL` doesn't match the browser address exactly. Fix it in `.env`, then run `docker compose up -d app`.
-- **Login fails straight away.** The site is being served over plain HTTP. Turn on the HTTPS redirect (setup step 1).
-- **Large uploads fail with "413".** `client_max_body_size` is missing from the nginx directives (setup step 7).
+- **Login fails straight away.** The site is being served over plain HTTP. Turn on the HTTPS redirect ([setup step 1](SETUP.md#1-create-the-subdomain-in-plesk)).
+- **Large uploads fail with "413".** `client_max_body_size` is missing from the nginx directives ([setup step 7](SETUP.md#7-point-plesks-nginx-at-the-app)).
 - **The POC shows up in search results.** Check that `.env` has `NOINDEX=true` and that `/robots.txt` says `Disallow: /`.
 - **Everyone was logged out.** `PAYLOAD_SECRET` changed. That's expected after a rotation.
 

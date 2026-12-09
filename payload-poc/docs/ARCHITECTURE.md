@@ -114,6 +114,21 @@ Every public page renders on each request (`dynamic = 'force-dynamic'`). In the
 dev server a page took 50 to 100 ms to render, database included, and a
 published change shows up on the next page load.
 
+## Why deploys are manual
+
+Code changes reach the server as a tagged image that someone deploys by hand
+with `deploy.sh` (see [OPERATIONS.md](OPERATIONS.md)). We decided to keep
+deploys manual for the POC. Automating them would mean storing an SSH key to
+the Plesk server in GitHub, on a public repository. A self-hosted runner
+avoids the key, but GitHub advises against runners on public repositories,
+because anyone can open a pull request that runs code on them. Each deploy
+also takes a backup and runs migrations, and a person should pick the moment
+for that.
+
+If that changes, the safe option is a GitHub-hosted deploy job that waits for
+approval in a `production` environment and connects with an SSH key
+restricted to `deploy.sh`.
+
 ## Trade-offs and known gaps
 
 - **Per-request rendering instead of static pages.** It's simple and always

@@ -20,8 +20,9 @@ In the admin you can:
 More detail:
 
 - [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) explains how it fits together and the trade-offs.
-- [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) has the first-time setup checklist for the Plesk
-  server and the release playbook for patches, minor and major releases.
+- [docs/SETUP.md](docs/SETUP.md) is the first-time setup checklist for the Plesk server.
+- [docs/OPERATIONS.md](docs/OPERATIONS.md) is the release playbook for patches, minor and
+  major releases, plus backups and troubleshooting.
 - [docs/BEST-PRACTICES.md](docs/BEST-PRACTICES.md) reviews the prototype against Payload's guidance.
 
 ## Local development
@@ -69,7 +70,7 @@ definition and the admin still shows the old fields, restart `pnpm dev`.
 | `pnpm test` | Integration tests against the `bridge2ukraine_test` database. |
 | `pnpm lint` / `pnpm typecheck` | ESLint and TypeScript. |
 | `pnpm generate:types` | Regenerates `src/payload-types.ts`. `pnpm dev` also does this. |
-| `pnpm content:export` | Builds a content bundle for the first production deploy. See DEPLOYMENT.md. |
+| `pnpm content:export` | Builds a content bundle for the first production deploy. See docs/SETUP.md. |
 
 ## Layout
 
@@ -90,7 +91,7 @@ payload-poc/
     app/robots.ts            robots.txt (disallows everything when NOINDEX=true)
     migrations/              committed SQL migrations
     seed/                    imports the static site
-  docs/                      architecture, deployment, best-practices review
+  docs/                      architecture, setup, operations, best-practices review
   tests/                     integration tests (Vitest + real Postgres)
   deploy/                    production compose file and deploy/backup/restore scripts
   scripts/                   migration drift check, content export
