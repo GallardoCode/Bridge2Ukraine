@@ -5,7 +5,7 @@ name: bridge2ukraine
 
 services:
   app:
-    image: ${IMAGE:-ghcr.io/apivahnenko/bridge2ukraine-cms}:${APP_VERSION:?Set APP_VERSION in .env}
+    image: ${IMAGE:?Set IMAGE in .env, e.g. ghcr.io/<owner>/bridge2ukraine-cms}:${APP_VERSION:?Set APP_VERSION in .env}
     restart: unless-stopped
     depends_on:
       postgres:
@@ -14,7 +14,7 @@ services:
       DATABASE_URL: postgresql://payload:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}@postgres:5432/bridge2ukraine
       PAYLOAD_SECRET: ${PAYLOAD_SECRET:?Set PAYLOAD_SECRET in .env}
       PUBLIC_URL: ${PUBLIC_URL:?Set PUBLIC_URL in .env, e.g. https://poc.example.org}
-      NOINDEX: ${NOINDEX:-false}
+      NOINDEX: ${NOINDEX:-true}
     ports:
       - '127.0.0.1:${APP_PORT:-3000}:3000'
     volumes:

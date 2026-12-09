@@ -96,8 +96,8 @@ PAYLOAD_SECRET=<64 hex characters>
 POSTGRES_PASSWORD=<64 hex characters>
 ```
 
-- `IMAGE` must name your fork. Without it, the compose file pulls the upstream owner's image.
-- `PUBLIC_URL` must match the browser address exactly, scheme and host, with no trailing slash. The stack refuses to start without it.
+- `IMAGE` must name the account whose repository you push tags to, in lowercase. CI publishes there. The stack refuses to start without it.
+- `PUBLIC_URL` must match the browser address exactly, scheme and host. A trailing slash is ignored. The stack refuses to start without it.
 - `NOINDEX=true` keeps the POC out of search engines. It duplicates the live site's content, so leave it on.
 - Set `POSTGRES_PASSWORD` now and don't change it later. Postgres only reads it when it creates its data folder.
 
@@ -198,10 +198,10 @@ If you can't do steps 9 and 10 straight away, turn on the password protection in
 | Setting | Where it's set | What it does |
 | --- | --- | --- |
 | `APP_VERSION` | server `.env` | The image version to run. `deploy.sh` rewrites it. |
-| `IMAGE` | server `.env` | The image name. Defaults to `ghcr.io/apivahnenko/bridge2ukraine-cms`, so a fork must set it. |
+| `IMAGE` | server `.env`, required | The image name, `ghcr.io/<owner>/bridge2ukraine-cms`, where `<owner>` is the GitHub account whose repository published the release. |
 | `APP_PORT` | server `.env` | The port on 127.0.0.1 that nginx proxies to. Defaults to 3000. |
-| `PUBLIC_URL` | server `.env`, required | The address visitors use, such as `https://poc.example.org`. The admin login cookie only works from these addresses, which protects against cross-site request forgery. Separate several with commas. |
-| `NOINDEX` | server `.env` | `true` adds a `noindex` robots tag to every page and makes `robots.txt` disallow everything. |
+| `PUBLIC_URL` | server `.env`, required | The address visitors use, such as `https://poc.example.org`. The admin login cookie only works from these addresses, which protects against cross-site request forgery. Separate several with commas. A trailing slash is ignored. |
+| `NOINDEX` | server `.env`, defaults to `true` | `true` adds a `noindex` robots tag to every page and makes `robots.txt` disallow everything. Only an explicit `false` lets search engines in. |
 | `PAYLOAD_SECRET` | server `.env`, required | Signs login tokens. Changing it logs everyone out. Passwords and content are unaffected. |
 | `POSTGRES_PASSWORD` | server `.env`, required | The database password, used by both containers. Postgres only reads it when it first creates its data folder. |
 | `DATABASE_URL` | built in `compose.yml` | Points the app at the `postgres` container. |

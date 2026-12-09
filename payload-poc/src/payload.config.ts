@@ -37,9 +37,11 @@ export default buildConfig({
   graphQL: { disable: true },
   // Origins allowed to use the admin session cookie (CSRF protection). Comma-separated,
   // e.g. "https://poc.example.org". Unset (tests) means Payload accepts any origin.
+  // Browsers send the Origin header without a trailing slash, so strip one here:
+  // "https://poc.example.org/" would otherwise never match and admin saves would fail.
   csrf: (process.env.PUBLIC_URL ?? '')
     .split(',')
-    .map((origin) => origin.trim())
+    .map((origin) => origin.trim().replace(/\/+$/, ''))
     .filter(Boolean),
   // Payload refuses to start with an empty secret, so a missing PAYLOAD_SECRET fails loudly.
   secret: process.env.PAYLOAD_SECRET ?? '',

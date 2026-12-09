@@ -234,7 +234,7 @@ To rotate `PAYLOAD_SECRET`, put a new `openssl rand -hex 32` value in `.env` and
 - **Admin saves fail as if you were logged out**, often after a domain change. `PUBLIC_URL` doesn't match the browser address exactly. Fix it in `.env`, then run `docker compose up -d app`.
 - **Login fails straight away.** The site is being served over plain HTTP. Turn on the HTTPS redirect ([setup step 1](SETUP.md#1-create-the-subdomain-in-plesk)).
 - **Large uploads fail with "413".** `client_max_body_size` is missing from the nginx directives ([setup step 7](SETUP.md#7-point-plesks-nginx-at-the-app)).
-- **The POC shows up in search results.** Check that `.env` has `NOINDEX=true` and that `/robots.txt` says `Disallow: /`.
+- **The POC shows up in search results.** Check that `.env` doesn't say `NOINDEX=false` and that `/robots.txt` says `Disallow: /`.
 - **Everyone was logged out.** `PAYLOAD_SECRET` changed. That's expected after a rotation.
 
 ### Upgrading Postgres to a new major version
